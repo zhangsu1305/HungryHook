@@ -18,7 +18,7 @@ A five-star rating is therefore neither a catch guarantee nor a measured percent
 ## 2. End-to-end flow
 
 ```text
-Five configured locations
+Eight configured locations
         ↓
 One Open-Meteo forecast request per location
         ↓
@@ -43,13 +43,16 @@ The source of truth for fetching, scoring and location metadata is [the fishing 
 
 Each location has a coordinate, a broad environment type, a static species list and access notes. Forecasts use these coordinates—not an exact casting position or a shoreline-resolution model.
 
-| Location          | Latitude | Longitude | Type    | Wind/gust exposure multiplier |
-| ----------------- | -------: | --------: | ------- | ----------------------------: |
-| West Lakes        |  -34.877 |   138.489 | Lake    |                          0.90 |
-| Outer Harbor      |  -34.776 |   138.485 | Coast   |                          1.15 |
-| Rapid Bay         |  -35.522 |   138.189 | Coast   |                          1.15 |
-| Onkaparinga River |  -35.170 |   138.483 | Estuary |                          1.00 |
-| Port Noarlunga    |  -35.149 |   138.464 | Coast   |                          1.15 |
+| Location           | Latitude | Longitude | Type    | Wind/gust exposure multiplier |
+| ------------------ | -------: | --------: | ------- | ----------------------------: |
+| West Lakes         |  -34.877 |   138.489 | Lake    |                          0.90 |
+| Outer Harbor       |  -34.776 |   138.485 | Coast   |                          1.15 |
+| Rapid Bay          |  -35.522 |   138.189 | Coast   |                          1.15 |
+| Onkaparinga River  |  -35.170 |   138.483 | Estuary |                          1.00 |
+| Port Noarlunga     |  -35.149 |   138.464 | Coast   |                          1.15 |
+| Grange Jetty       | -34.9029 |   138.487 | Coast   |                          1.15 |
+| Henley Beach Jetty | -34.9203 |   138.490 | Coast   |                          1.15 |
+| West Beach         |  -34.946 |   138.501 | Coast   |                          1.15 |
 
 The multiplier applies **only to wind and gust penalties**. For otherwise identical weather, a coastal location gets larger penalties than a lake. It does not change the underlying forecast values or the fixed hazard thresholds.
 
@@ -97,11 +100,11 @@ An invalid value causes that location’s **entire forecast request** to fail; t
 - A 15-minute freshness window (`staleTime`).
 - One retry after an unsuccessful attempt.
 - No automatic refetch merely because the browser window regains focus.
-- Manual refresh of all five locations from the dashboard.
+- Manual refresh of all eight locations from the dashboard.
 
 **Fifteen-minute freshness is not a fifteen-minute polling interval.** The app does not continuously refresh on a timer. Selecting another date normally uses the already-fetched forecast, rather than making another request.
 
-With no successful forecast, the UI shows an unavailable/loading state rather than invented stars. If a refresh fails after an earlier success, TanStack Query can retain the old data and the UI can keep displaying it. The header’s “weather checked” timestamp is the **latest successful fetch among the five locations**, not proof that every location is equally fresh or that the weather model was issued at that instant.
+With no successful forecast, the UI shows an unavailable/loading state rather than invented stars. If a refresh fails after an earlier success, TanStack Query can retain the old data and the UI can keep displaying it. The header’s “weather checked” timestamp is the **latest successful fetch among the eight locations**, not proof that every location is equally fresh or that the weather model was issued at that instant.
 
 ## 5. Hourly scoring formula
 
@@ -271,7 +274,7 @@ Other dashboard rules:
 - Sort choice is local component state; it is not persisted in the URL.
 - The species filter checks the static species list. It **does not recalculate** weather stars or model species-specific biology.
 - Recommended sorting uses final integer stars descending; missing ratings sort as zero. Ties retain the original location-directory order, not an undisplayed fine-grained score.
-- The “good weather conditions” count includes all five locations with at least four stars, even when a species filter is active.
+- The “good weather conditions” count includes all eight locations with at least four stars, even when a species filter is active.
 - The coast map is a hand-positioned schematic, not a geographic navigation or access map.
 
 ## 10. What is deliberately not in the model
@@ -319,4 +322,4 @@ These are future improvements, **not implemented features**:
 6. Collect ethically sourced catch/effort observations and evaluate any biological model against a baseline before claiming predictive value.
 7. Version the scoring coefficients and test threshold boundaries whenever rules change.
 
-Until those data and validations exist, the honest product description is **“a transparent daylight-weather planning aid for five Adelaide fishing areas.”**
+Until those data and validations exist, the honest product description is **“a transparent daylight-weather planning aid for eight Adelaide fishing areas.”**

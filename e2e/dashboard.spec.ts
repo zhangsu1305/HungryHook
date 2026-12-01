@@ -50,22 +50,25 @@ test.beforeEach(async ({ page }) => {
   )
 })
 
-test('loads all five live-data cards with honest ratings and no overflow', async ({
+test('loads all eight forecast cards with honest ratings and no overflow', async ({
   page,
 }, info) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('/')
-  await expect(page.locator('.spot-card')).toHaveCount(5)
+  await expect(page.locator('.spot-card')).toHaveCount(8)
   await expect(
     page.locator('.spot-card [aria-label="5 out of 5 stars"]'),
-  ).toHaveCount(5)
+  ).toHaveCount(8)
   for (const name of [
     'West Lakes',
     'Outer Harbor',
     'Rapid Bay',
     'Onkaparinga River',
     'Port Noarlunga',
+    'Grange Jetty',
+    'Henley Beach Jetty',
+    'West Beach',
   ])
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
   await expect(
@@ -92,7 +95,7 @@ test('filters species and persists selection in URL', async ({ page }) => {
   await expect(page.getByLabel('Filter by species')).toHaveValue('Bream')
   await expect(page.locator('.spot-card')).toHaveCount(2)
   await page.getByLabel('Filter by species').selectOption('')
-  await expect(page.locator('.spot-card')).toHaveCount(5)
+  await expect(page.locator('.spot-card')).toHaveCount(8)
 })
 
 test('changes dates, opens details, explains ratings and switches map', async ({
@@ -136,12 +139,72 @@ test('changes dates, opens details, explains ratings and switches map', async ({
   ).toBe(true)
 })
 
+test('new coastal spots have distinct map markers, detail guides and forecasts', async ({
+  page,
+}) => {
+  const requests: string[] = []
+  page.on('request', (request) => {
+    if (request.url().startsWith('https://api.open-meteo.com/'))
+      requests.push(request.url())
+  })
+  await page.goto('/?view=map')
+  await expect(page.locator('.spot-card .stars')).toHaveCount(8)
+  await expect(page.locator('.map-marker')).toHaveCount(8)
+  const markers = await page.locator('.map-marker').evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const circle = node.querySelector('circle')!
+      return `${circle.getAttribute('cx')},${circle.getAttribute('cy')}`
+    }),
+  )
+  expect(new Set(markers).size).toBe(8)
+  for (const spot of [
+    { name: 'Grange Jetty', lat: '-34.9029', lon: '138.487' },
+    { name: 'Henley Beach Jetty', lat: '-34.9203', lon: '138.49' },
+    { name: 'West Beach', lat: '-34.946', lon: '138.501' },
+  ]) {
+    expect(
+      requests.some((request) => {
+        const params = new URL(request).searchParams
+        return (
+          params.get('latitude') === spot.lat &&
+          params.get('longitude') === spot.lon
+        )
+      }),
+    ).toBe(true)
+    await page
+      .getByRole('button', { name: `View ${spot.name}`, exact: true })
+      .click()
+    const dialog = page.getByRole('dialog')
+    await expect(
+      dialog.getByRole('heading', { name: spot.name, exact: true }),
+    ).toBeVisible()
+    await expect(dialog.locator('.detail-window')).toContainText('06:00–09:00')
+    await expect(
+      dialog.getByRole('link', { name: /Open map/ }),
+    ).toHaveAttribute(
+      'href',
+      `https://www.google.com/maps/search/?api=1&query=${spot.lat},${spot.lon}`,
+    )
+    await page.getByRole('button', { name: 'Close spot details' }).click()
+  }
+  await page.getByLabel('Filter by species').selectOption('Garfish')
+  await expect(page.locator('.spot-card')).toHaveCount(5)
+  for (const name of ['Grange Jetty', 'Henley Beach Jetty']) {
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
+  }
+  await page.getByLabel('Filter by species').selectOption('Yellowfin whiting')
+  await expect(page.locator('.spot-card')).toHaveCount(1)
+  await expect(
+    page.getByRole('heading', { name: 'West Beach', exact: true }),
+  ).toBeVisible()
+})
+
 test('invalid date URLs recover instead of crashing', async ({ page }) => {
   await page.goto('/?date=2026-99-99')
-  await expect(page.locator('.spot-card .stars')).toHaveCount(5)
+  await expect(page.locator('.spot-card .stars')).toHaveCount(8)
   await expect(page.getByLabel('Fishing date')).not.toHaveValue('2026-99-99')
   await page.goto('/?date=2026-02-30')
-  await expect(page.locator('.spot-card .stars')).toHaveCount(5)
+  await expect(page.locator('.spot-card .stars')).toHaveCount(8)
 })
 
 test('network errors show no fabricated ratings and can retry', async ({
@@ -154,12 +217,12 @@ test('network errors show no fabricated ratings and can retry', async ({
   await page.goto('/')
   await expect(
     page.getByText('Weather unavailable', { exact: true }),
-  ).toHaveCount(5, { timeout: 15000 })
+  ).toHaveCount(8, { timeout: 15000 })
   await expect(page.locator('.spot-card .stars')).toHaveCount(0)
   await page.unroute('https://api.open-meteo.com/**')
   await page.route('https://api.open-meteo.com/**', (route) =>
     route.fulfill({ json: fixture() }),
   )
   await page.getByRole('button', { name: 'Refresh forecasts' }).click()
-  await expect(page.locator('.spot-card .stars')).toHaveCount(5)
+  await expect(page.locator('.spot-card .stars')).toHaveCount(8)
 })

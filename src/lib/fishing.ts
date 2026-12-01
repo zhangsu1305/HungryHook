@@ -76,6 +76,45 @@ export const LOCATIONS: Location[] = [
     accessNote:
       'Check aquatic-reserve boundaries and fishing restrictions; the reef has protected areas.',
   },
+  {
+    id: 'grange-jetty',
+    name: 'Grange Jetty',
+    subtitle: 'Metropolitan jetty & sandy coast',
+    lat: -34.9029,
+    lon: 138.487,
+    kind: 'coast',
+    species: ['Garfish', 'Tommy ruff', 'Australian salmon', 'Squid'],
+    description:
+      'A metropolitan fishing jetty extending over sandy Gulf St Vincent shallows at Grange Beach.',
+    accessNote:
+      'Check current jetty access and posted fishing rules. Keep clear of swimmers and other jetty users; exposed sections can be windy and slippery.',
+  },
+  {
+    id: 'henley-beach-jetty',
+    name: 'Henley Beach Jetty',
+    subtitle: 'Beachfront jetty near Henley Square',
+    lat: -34.9203,
+    lon: 138.49,
+    kind: 'coast',
+    species: ['Garfish', 'Tommy ruff', 'Australian salmon', 'Squid'],
+    description:
+      'A popular metropolitan jetty beside Henley Square, with sandy-bottom coastal fishing in Gulf St Vincent.',
+    accessNote:
+      'Check current jetty access and posted fishing rules. Share the jetty with pedestrians and keep fishing lines clear of swimmers; watch for wind and slippery surfaces.',
+  },
+  {
+    id: 'west-beach',
+    name: 'West Beach',
+    subtitle: 'Sandy metropolitan beach & surf gutters',
+    lat: -34.946,
+    lon: 138.501,
+    kind: 'coast',
+    species: ['Australian salmon', 'Yellowfin whiting', 'Mullet'],
+    description:
+      'An open sandy beach on Adelaide’s metropolitan coast, with beach-fishing opportunities around gutters and sandy shallows when conditions allow.',
+    accessNote:
+      'Use public beach access and check posted fishing restrictions. Keep lines clear of swimmers and patrolled swimming areas; check surf conditions and any marina or harbour access restrictions nearby.',
+  },
 ]
 
 export type ForecastHour = {

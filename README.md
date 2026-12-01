@@ -22,7 +22,7 @@ Playwright uses locally installed Chrome. Set `PLAYWRIGHT_CHROME_PATH` to anothe
 
 ## Included
 
-- Five locations: West Lakes, Outer Harbor, Rapid Bay, Onkaparinga River and Port Noarlunga.
+- Eight locations: West Lakes, Outer Harbor, Rapid Bay, Onkaparinga River, Port Noarlunga, Grange Jetty, Henley Beach Jetty and West Beach.
 - Live 14-day [Open-Meteo](https://open-meteo.com/) hourly and daily forecasts, fetched independently for each location, with 15-minute caching and manual refresh.
 - Whole-number 1–5-star **weather-suitability** ratings, transparent condition factors and a suggested contiguous three-hour daylight window.
 - Date selection, species filtering, sorting, shareable URL state, schematic coast map, detailed spot guides and daylight wind charts.

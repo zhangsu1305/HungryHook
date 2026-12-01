@@ -280,7 +280,7 @@ export function App() {
             </p>
             <div className="hero-meta">
               <span>
-                <MapPin size={15} /> Five Adelaide favourites
+                <MapPin size={15} /> {LOCATIONS.length} Adelaide favourites
               </span>
               <span>
                 <Clock3 size={15} /> Local time, always
@@ -948,6 +948,17 @@ function SpotMap({
   entries: { location: Location; rating?: ReturnType<typeof rateConditions> }[]
   onSelect: (id: string) => void
 }) {
+  // Schematic coordinates keyed by ID, independent of directory/filter ordering.
+  const positions: Record<string, [number, number]> = {
+    'west-lakes': [518, 65],
+    'outer-harbor': [520, 30],
+    'rapid-bay': [230, 365],
+    'onkaparinga-river': [460, 250],
+    'port-noarlunga': [475, 217],
+    'grange-jetty': [514, 102],
+    'henley-beach-jetty': [501, 139],
+    'west-beach': [504, 176],
+  }
   return (
     <div className="spot-map">
       <div className="map-title">
@@ -960,7 +971,7 @@ function SpotMap({
       <svg
         viewBox="0 0 900 430"
         role="img"
-        aria-label="Schematic of five fishing locations along Adelaide’s coast"
+        aria-label={`Schematic of ${entries.length} fishing locations along Adelaide’s coast`}
       >
         <defs>
           <pattern
@@ -994,20 +1005,10 @@ function SpotMap({
         <text x="190" y="145" fill="#7d9c97" fontSize="17" letterSpacing="6">
           GULF ST VINCENT
         </text>
-        <text x="600" y="135" fill="#8b907e" fontSize="15" letterSpacing="4">
+        <text x="710" y="180" fill="#8b907e" fontSize="15" letterSpacing="4">
           ADELAIDE
         </text>
         {entries.map(({ location, rating }) => {
-          const positions: Record<string, [number, number]> = {}
-          LOCATIONS.forEach((l, i) => {
-            positions[l.id] = [
-              [518, 65],
-              [520, 30],
-              [230, 365],
-              [460, 250],
-              [475, 217],
-            ][i] as [number, number]
-          })
           const [x, y] = positions[location.id] ?? [450, 200]
           return (
             <g

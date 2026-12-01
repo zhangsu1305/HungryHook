@@ -79,15 +79,18 @@ afterEach(() => {
 })
 
 describe('location directory and weather labels', () => {
-  test('contains all five distinct South Australian fishing spots', () => {
+  test('contains all eight distinct South Australian fishing spots', () => {
     expect(LOCATIONS.map((location) => location.name)).toEqual([
       'West Lakes',
       'Outer Harbor',
       'Rapid Bay',
       'Onkaparinga River',
       'Port Noarlunga',
+      'Grange Jetty',
+      'Henley Beach Jetty',
+      'West Beach',
     ])
-    expect(new Set(LOCATIONS.map((location) => location.id)).size).toBe(5)
+    expect(new Set(LOCATIONS.map((location) => location.id)).size).toBe(8)
     for (const location of LOCATIONS) {
       expect(location.lat).toBeGreaterThan(-36)
       expect(location.lat).toBeLessThan(-34)
